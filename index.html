@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>脳トレ総合 ＆ 3Dパズル - 200 Stages</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button id="btn-return-home" class="btn btn-gray home-btn-corner" onclick="changeScreen('screen-home')">🏠 ホームに戻る</button>
+    <div id="message"></div>
+
+    <div id="screen-home" class="screen active">
+        <h1>脳トレ総合 200 Stages</h1>
+        <div class="menu-grid">
+            <button class="btn btn-color" onclick="openStageSelect('color')">🎨 3D 色違い探し</button>
+            <button class="btn btn-blue" onclick="openStageSelect('math')">🔢 算数・数学 ドリル</button>
+            <button class="btn btn-teal" onclick="openStageSelect('logic')">🧩 法則クイズ</button>
+            <button class="btn btn-purple" onclick="openStageSelect('train')">🚂 電車パズル</button>
+            <button class="btn btn-black" onclick="changeScreen('screen-chess-menu')">♟️ チェス (対戦/AI)</button>
+            <button class="btn btn-red" onclick="changeScreen('screen-rush-select')">🔥 数学ラッシュ (60秒耐久)</button>
+            <button class="btn btn-yellow" onclick="openTitles()">🎖️ 称号一覧</button>
+            <button class="btn btn-orange" onclick="changeScreen('screen-saveload')">💾 セーブ・ロード / 設定</button>
+        </div>
+    </div>
+
+    <div id="screen-titles" class="screen">
+        <h2>🎖️ 称号一覧</h2>
+        <div id="titles-grid" class="titles-grid"></div>
+        <button class="btn btn-gray" onclick="changeScreen('screen-home')" style="margin-top: 20px;">戻る</button>
+    </div>
+
+    <div id="screen-chess-menu" class="screen">
+        <h2>♟️ チェス - モード選択</h2>
+        <button class="btn btn-blue" onclick="changeScreen('screen-chess-ai')">🤖 AIと対戦</button>
+        <button class="btn btn-orange" onclick="startChessGame('local')">🧑‍🤝‍🧑 近くの人と対戦 (2人プレイ)</button>
+        <button class="btn btn-gray" onclick="changeScreen('screen-home')" style="margin-top: 20px;">戻る</button>
+    </div>
+
+    <div id="screen-chess-ai" class="screen">
+        <h2>🤖 AIの強さを選択</h2>
+        <button class="btn btn-color" onclick="startChessGame('ai', 1)">Easy (初心者)</button>
+        <button class="btn btn-blue" onclick="startChessGame('ai', 2)">Normal (普通)</button>
+        <button class="btn btn-orange" onclick="startChessGame('ai', 3)">Hard (強い)</button>
+        <button class="btn btn-red" onclick="startChessGame('ai', 4)">Expert (超激ムズ)</button>
+        <button class="btn btn-gray" onclick="changeScreen('screen-chess-menu')" style="margin-top: 20px;">戻る</button>
+    </div>
+
+    <div id="screen-chess-game" class="screen">
+        <h2 id="chess-status">白の番です</h2>
+        <div id="chess-board"></div>
+        <button class="btn btn-gray" onclick="changeScreen('screen-home')" style="margin-top: 20px;">投了してホームに戻る</button>
+    </div>
+
+    <div id="screen-saveload" class="screen">
+        <h2>セーブ・ロード & 設定</h2>
+        <div class="setting-item">
+            <label>マスター音量: <span id="vol-display">50</span>%</label><br>
+            <input type="range" id="volume-slider" min="0" max="100" value="50">
+        </div>
+        <p>コードをコピーして保存するか、入力してロードしてください。</p>
+        <textarea id="saveload-text" placeholder="ここにセーブコードが表示・入力されます"></textarea>
+        <div>
+            <button class="btn btn-blue" onclick="generateSaveCode()">コードを発行 (セーブ)</button>
+            <button class="btn btn-orange" onclick="loadSaveCode()">コードを読み込む (ロード)</button>
+        </div>
+        <button class="btn btn-gray" onclick="changeScreen('screen-home')">戻る</button>
+    </div>
+
+    <div id="screen-stage-select" class="screen">
+        <h2 id="stage-select-title">ステージ選択</h2>
+        <div class="stage-grid" id="stage-grid"></div>
+        <button class="btn btn-gray" onclick="changeScreen('screen-home')" style="margin-top: 20px;">戻る</button>
+    </div>
+
+    <div id="screen-rush-select" class="screen">
+        <h2>🔥 算数・数学問題ラッシュ (60秒耐久)</h2>
+        <p>60秒以内に何問解けるか限界に挑戦しよう！</p>
+        <div class="rush-scores">
+            <p>Easy: <span id="hs-easy">0</span> | Normal: <span id="hs-normal">0</span> | Hard: <span id="hs-hard">0</span> | Expert: <span id="hs-expert">0</span></p>
+        </div>
+        <button class="btn btn-color" onclick="startMathRush('easy')">Easy (小1～小4)</button>
+        <button class="btn btn-blue" onclick="startMathRush('normal')">Normal (小5～中1)</button>
+        <button class="btn btn-orange" onclick="startMathRush('hard')">Hard (中2～高2)</button>
+        <button class="btn btn-red" onclick="startMathRush('expert')">Expert (高3～研究生)</button>
+        <button class="btn btn-gray" onclick="changeScreen('screen-home')" style="margin-top: 20px;">戻る</button>
+    </div>
+
+    <div id="screen-math" class="screen">
+        <div id="math-hud">
+            <span id="math-mode-label">Stage: <span id="math-stage-text">1</span> / 200</span>
+            <span id="rush-timer-container" style="display:none; color: #ff5252; margin-left: 20px;">残り時間: <span id="rush-timer">60</span>秒</span>
+            <span id="rush-score-container" style="display:none; margin-left: 20px;">Score: <span id="rush-score">0</span></span>
+        </div>
+        <div id="math-question">Q. 1 + 1 = ?</div>
+        <input type="text" id="math-input" autocomplete="off" placeholder="答えを入力 (Enterで決定)">
+        <button class="btn btn-blue" onclick="checkMathAnswer()">解答する</button>
+    </div>
+
+    <div id="screen-logic" class="screen">
+        <div class="hud">Stage: <span id="logic-stage-text">1</span> / 200</div>
+        <p style="margin-bottom: 15px;">表示された数字や図の法則を見つけて、Xに入る文字（半角英数）を答えよう！</p>
+        <div id="logic-question" style="font-size: 28px; margin-bottom: 30px; white-space: pre-wrap; line-height: 1.6; text-align: center; background: rgba(255,255,255,0.05); padding: 20px; border-radius: 8px; min-width: 300px; font-family: monospace;"></div>
+        <input type="text" id="logic-input" autocomplete="off" placeholder="答えを入力 (Enterで決定)">
+        <button class="btn btn-blue" onclick="checkLogicAnswer()">解答する</button>
+    </div>
+
+    <div id="screen-train" class="screen">
+        <div class="hud">Stage: <span id="train-stage-text">1</span> / 200</div>
+        <p style="margin-bottom: 10px;">クリックして線路を回転させ、左上の電車(🚂)から右下の駅(🚉)まで繋げよう！</p>
+        <div id="train-board"></div>
+    </div>
+
+    <div id="color-hud">
+        Stage: <span id="color-stage-text">1</span> / 200<br>
+        あと: <span id="color-found-text">0</span> 個<br>
+        <button id="hint-btn" class="btn btn-orange" style="font-size: 16px; padding: 5px 10px; margin-top: 10px;">💡 ヒント</button>
+    </div>
+    <div id="webgl-container"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
